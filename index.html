@@ -149,7 +149,7 @@
 const DIAS = [3, 5];          // 0=domingo ... 3=quarta, 5=sexta
 const INICIO = 12 * 60;       // 12:00 em minutos
 const FIM = 13 * 60;          // 13:00 em minutos
-const FOLGA = 30;             // minutos que o player abre antes e fecha depois
+const FOLGA = 30;             // minutos que o player abre antes (fecha no horário do FIM)
 const FUSO = 'America/Bahia';
 // HTTPS do mesmo servidor da rádio (o GitHub Pages bloqueia áudio em http)
 const STREAM = 'https://radio.saopaulo01.com.br/7362/stream';
@@ -164,7 +164,7 @@ function agora() {
   return {dia: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),
           seg: (+p.hour) * 3600 + (+p.minute) * 60 + (+p.second)};
 }
-const noAr = t => DIAS.includes(t.dia) && t.seg >= (INICIO - FOLGA) * 60 && t.seg < (FIM + FOLGA) * 60;
+const noAr = t => DIAS.includes(t.dia) && t.seg >= (INICIO - FOLGA) * 60 && t.seg < FIM * 60;
 
 function proximoPrograma(t) {
   for (let d = 0; d <= 7; d++) {
@@ -179,7 +179,7 @@ function atualizar() {
   cartao.hidden = !ligado;
   $('fora').hidden = ligado;
   if (ligado) {
-    $('selo').textContent = t.seg < INICIO * 60 ? 'COMEÇA JÁ, JÁ' : t.seg < FIM * 60 ? '● AO VIVO' : 'PLAYER ABERTO';
+    $('selo').textContent = t.seg < INICIO * 60 ? 'COMEÇA JÁ, JÁ' : '● AO VIVO';
     return;
   }
   if (querOuvir) parar();
