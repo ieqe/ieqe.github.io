@@ -10,7 +10,11 @@
 <meta property="og:description" content="Quarta e sexta, das 12h às 13h · Rádio Gaivota 87,9 FM">
 <meta property="og:image" content="https://vitorfba.github.io/ieqe/capa.jpg">
 <link rel="icon" href="icone.png">
-<link rel="apple-touch-icon" href="icone.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Visita ao Lar">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -57,15 +61,21 @@
   .link{display:inline-block;margin-top:10px;font-size:13px;color:var(--creme)}
   [hidden]{display:none!important}
 
+  .instalar{margin:16px 20px 0}
+  .instalar button{font:700 14px Montserrat,system-ui,sans-serif;color:var(--creme);cursor:pointer;background:transparent;
+    border:1.5px solid var(--laranja);border-radius:40px;padding:10px 20px}
+  .instalar p{font-size:13px;line-height:1.6;margin-top:10px;color:var(--creme)}
+
   .foto{margin-top:auto;display:block;width:100%;height:auto;
     -webkit-mask-image:linear-gradient(transparent,#000 14%);mask-image:linear-gradient(transparent,#000 14%)}
   /* telas largas: texto e player à esquerda, foto à direita */
   @media (orientation:landscape) and (min-width:700px){
     main{max-width:1160px;padding:24px 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-      grid-template-rows:auto auto;align-content:center;column-gap:40px}
+      grid-template-rows:auto auto auto;align-content:center;column-gap:40px}
     header{grid-area:1/1;padding:0}
     .cartao{grid-area:2/1;align-self:start;justify-self:center;width:100%;max-width:420px;margin:30px 0 0}
-    .foto{grid-area:1/2/3/3;align-self:center;justify-self:center;margin:0;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 48px);
+    .instalar{grid-area:3/1;justify-self:center}
+    .foto{grid-area:1/2/4/3;align-self:center;justify-self:center;margin:0;width:auto;height:auto;max-width:100%;max-height:calc(100vh - 48px);
       border-radius:24px;border:2px solid var(--laranja);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(244,128,42,.25);
       -webkit-mask-image:none;mask-image:none}
     h1{font-size:clamp(40px,6.4vw,76px)}
@@ -81,6 +91,7 @@
     .ondas{display:none}
     .contagem{font-size:24px}.aviso{margin-top:6px!important;font-size:13px}.proximo{margin-bottom:8px}
     .botao{padding:10px 18px}
+    .instalar{margin-top:8px}.instalar button{padding:6px 14px;font-size:12px}
   }
 </style>
 </head>
@@ -117,6 +128,11 @@
       Siga a igreja no Instagram
     </a>
   </section>
+
+  <div class="instalar" id="instalar" hidden>
+    <button type="button" id="botaoInstalar">📲 Instalar como aplicativo</button>
+    <p id="passos" role="status" hidden></p>
+  </div>
 
   <noscript><section class="cartao"><p>Ative o JavaScript para ouvir o programa.</p></section></noscript>
 
@@ -221,6 +237,30 @@ audio.addEventListener('ended', reconectar);
 // pausa feita pela tela de bloqueio / fone
 audio.addEventListener('pause', () => {
   setTimeout(() => { if (querOuvir && audio.paused && audio.readyState > 2 && !audio.ended) parar(); }, 300);
+});
+
+// ===== Instalar na tela inicial =====
+let convite = null;
+const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const celular = ios || /android/i.test(navigator.userAgent);
+$('instalar').hidden = instalado || !celular;
+addEventListener('beforeinstallprompt', e => {   // Chrome, Edge e afins
+  e.preventDefault(); convite = e;
+  if (!instalado) $('instalar').hidden = false;
+});
+addEventListener('appinstalled', () => $('instalar').hidden = true);
+$('botaoInstalar').addEventListener('click', async () => {
+  if (convite) {
+    convite.prompt();
+    await convite.userChoice;
+    convite = null;
+    return;
+  }
+  $('passos').textContent = ios
+    ? 'No iPhone: toque em Compartilhar (quadrado com seta para cima) e depois em "Adicionar à Tela de Início".'
+    : 'No Android: abra o menu do navegador (⋮) e toque em "Adicionar à tela inicial" ou "Instalar app".';
+  $('passos').hidden = !$('passos').hidden;
 });
 
 atualizar();
